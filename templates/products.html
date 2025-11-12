@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Products - DesiMart{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Categories</h5>
+            </div>
+            <div class="list-group list-group-flush">
+                <a href="{{ url_for('products') }}" class="list-group-item list-group-item-action {% if not selected_category %}active{% endif %}">
+                    All Products
+                </a>
+                {% for category in categories %}
+                <a href="{{ url_for('products', category=category.id) }}" class="list-group-item list-group-item-action {% if selected_category == category.id %}active{% endif %}">
+                    {{ category.name }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <h2 class="mb-4">
+            {% if selected_category %}
+                {% for category in categories %}
+                    {% if category.id == selected_category %}{{ category.name }}{% endif %}
+                {% endfor %}
+            {% elif search_query %}
+                Search results for "{{ search_query }}"
+            {% else %}
+                All Products
+            {% endif %}
+        </h2>
+        
+        {% if products %}
+        <div class="row g-4">
+            {% for product in products %}
+            <div class="col-md-4 col-sm-6">
+                <div class="card product-card h-100 shadow-sm">
+                    <img src="{{ product.image_url }}" class="card-img-top product-image" alt="{{ product.name }}">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ product.name }}</h5>
+                        <p class="card-text text-muted small">{{ product.description[:80] }}...</p>
+                        <p class="price fw-bold text-success">₹{{ "%.2f"|format(product.price) }}</p>
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-primary btn-sm">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> No products found.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
